@@ -64,8 +64,6 @@ public class TemplateProfileServiceImpl implements TemplateProfileService {
 
         byte[] imageBytes = DocumentImageConverter.convertToImage(file);
         if (imageBytes == null) {
-            v4Client.saveLog(username, sessionId, templateName,
-                    file.getOriginalFilename(), "Failed to process uploaded file", "FAILED");
             throw new RuntimeException("Failed to process the uploaded file");
         }
 
@@ -73,8 +71,6 @@ public class TemplateProfileServiceImpl implements TemplateProfileService {
         String aiResponse = ollamaClient.analyzeImage(imageBytes, prompt);
 
         if (aiResponse == null || aiResponse.isBlank()) {
-            v4Client.saveLog(username, sessionId, templateName,
-                    file.getOriginalFilename(), "AI model returned empty response", "FAILED");
             throw new RuntimeException("AI model returned empty response");
         }
 
@@ -108,11 +104,6 @@ public class TemplateProfileServiceImpl implements TemplateProfileService {
 
         Map<String, Object> v4Response = v4Client.updateTemplateProfile(profile, ollamaClient.getModel());
         log.info("V4 update response: {}", v4Response);
-
-        v4Client.saveLog(username, sessionId, templateName,
-                file.getOriginalFilename(),
-                "AI profile generated - version " + profile.getVersion(),
-                "SUCCESS");
 
         return profile;
     }

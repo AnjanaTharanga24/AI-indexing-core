@@ -55,8 +55,6 @@ public class ClassificationServiceImpl implements ClassificationService {
         String aiResponse = ollamaClient.analyzeImage(imageBytes, prompt);
 
         if (aiResponse == null || aiResponse.isBlank()) {
-            v4Client.saveLog(username, sessionId, "", file.getOriginalFilename(),
-                    "Classification failed - empty AI response", "FAILED");
             throw new RuntimeException("AI model returned empty response");
         }
 
@@ -69,13 +67,6 @@ public class ClassificationServiceImpl implements ClassificationService {
             result.setStatus(status);
         }
         result.setModel(ollamaClient.getModel());
-
-        v4Client.saveLog(username, sessionId,
-                result.getMatchedTemplateName() != null ? result.getMatchedTemplateName() : "None",
-                file.getOriginalFilename(),
-                "Classification: " + (result.getMatchedTemplateName() != null ? result.getMatchedTemplateName() : "No Match")
-                        + " (confidence: " + String.format("%.0f%%", result.getConfidence() * 100) + ")",
-                result.getStatus());
 
         return result;
     }

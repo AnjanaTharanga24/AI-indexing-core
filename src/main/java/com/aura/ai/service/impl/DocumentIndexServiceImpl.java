@@ -74,10 +74,6 @@ public class DocumentIndexServiceImpl implements DocumentIndexService {
 
         } catch (Exception e) {
             log.error("Failed to save document index: {}", e.getMessage(), e);
-            v4Client.saveLog(username, sessionId, templateName,
-                    file.getOriginalFilename(),
-                    "AI document index failed: " + e.getMessage(),
-                    "FAILED");
             throw new RuntimeException("Failed to save document: " + e.getMessage());
         }
     }

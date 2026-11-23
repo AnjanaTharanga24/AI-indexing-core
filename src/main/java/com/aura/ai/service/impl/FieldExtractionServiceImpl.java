@@ -34,8 +34,6 @@ public class FieldExtractionServiceImpl implements FieldExtractionService {
 
         byte[] imageBytes = DocumentImageConverter.convertToImage(file);
         if (imageBytes == null) {
-            v4Client.saveLog(username, sessionId, templateName,
-                    file.getOriginalFilename(), "Failed to process uploaded file for extraction", "FAILED");
             throw new RuntimeException("Failed to process the uploaded file");
         }
 
@@ -43,19 +41,12 @@ public class FieldExtractionServiceImpl implements FieldExtractionService {
         String aiResponse = ollamaClient.analyzeImage(imageBytes, prompt);
 
         if (aiResponse == null || aiResponse.isBlank()) {
-            v4Client.saveLog(username, sessionId, templateName,
-                    file.getOriginalFilename(), "AI model returned empty response for extraction", "FAILED");
             throw new RuntimeException("AI model returned empty response");
         }
 
         log.info("Field extraction AI response for template {}: {}", templateId, aiResponse);
 
         FieldExtractionResponse result = parseExtractionResponse(aiResponse, templateId, templateName);
-
-        v4Client.saveLog(username, sessionId, templateName,
-                file.getOriginalFilename(),
-                "Field extraction: " + result.getExtractedFields().size() + " fields extracted",
-                result.getStatus());
 
         return result;
     }
