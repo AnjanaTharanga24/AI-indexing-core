@@ -54,7 +54,7 @@ public class OllamaClient {
                     "images", List.of(base64Image),
                     "stream", true,
                     "format", "json",
-                    "options", Map.of("num_predict", 4096, "temperature", 0.0, "seed", 42)
+                    "options", Map.of("num_predict", 2048, "temperature", 0.0, "seed", 42)
             );
 
             String jsonBody = objectMapper.writeValueAsString(request);

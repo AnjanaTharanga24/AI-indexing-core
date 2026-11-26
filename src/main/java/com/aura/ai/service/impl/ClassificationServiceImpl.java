@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +25,10 @@ public class ClassificationServiceImpl implements ClassificationService {
     private final V4Client v4Client;
     private final ObjectMapper objectMapper;
 
+    private final AtomicReference<List<Map<String, Object>>> profilesCache = new AtomicReference<>();
+    private volatile long profilesCacheTime = 0;
+    private static final long CACHE_TTL_MS = 5 * 60 * 1000;
+
     @Override
     public ClassificationResponse classify(MultipartFile file, String username, String sessionId) {
         return classify(file, username, sessionId, null);
@@ -32,7 +37,7 @@ public class ClassificationServiceImpl implements ClassificationService {
     @Override
     public ClassificationResponse classify(MultipartFile file, String username, String sessionId, List<Integer> templateIds) {
 
-        List<Map<String, Object>> profiles = v4Client.fetchAllProfiles();
+        List<Map<String, Object>> profiles = getCachedProfiles();
         if (profiles.isEmpty()) {
             throw new IllegalStateException("No template profiles found. Please generate profiles first.");
         }
@@ -69,6 +74,21 @@ public class ClassificationServiceImpl implements ClassificationService {
         result.setModel(ollamaClient.getModel());
 
         return result;
+    }
+
+    private List<Map<String, Object>> getCachedProfiles() {
+        long now = System.currentTimeMillis();
+        List<Map<String, Object>> cached = profilesCache.get();
+        if (cached != null && (now - profilesCacheTime) < CACHE_TTL_MS) {
+            log.info("Using cached profiles ({} entries)", cached.size());
+            return cached;
+        }
+        List<Map<String, Object>> fresh = v4Client.fetchAllProfiles();
+        if (!fresh.isEmpty()) {
+            profilesCache.set(fresh);
+            profilesCacheTime = now;
+        }
+        return fresh;
     }
 
     private String buildClassificationPrompt(List<Map<String, Object>> profiles) {
