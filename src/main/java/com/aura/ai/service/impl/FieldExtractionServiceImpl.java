@@ -107,7 +107,7 @@ public class FieldExtractionServiceImpl implements FieldExtractionService {
                         .filter(v -> v == null || v.isBlank() || "null".equalsIgnoreCase(v))
                         .count();
                 double nullRatio = (double) nullOrEmptyCount / extractedFields.size();
-                if (nullRatio > 0.4) {
+                if (nullRatio > 0.35) {
                     log.warn("High null field ratio ({}/{} = {}%) for template '{}' — marking as NEEDS_REVIEW",
                             nullOrEmptyCount, extractedFields.size(), Math.round(nullRatio * 100), templateName);
                     status = "NEEDS_REVIEW";
