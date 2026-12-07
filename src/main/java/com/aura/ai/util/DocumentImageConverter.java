@@ -47,7 +47,7 @@ public class DocumentImageConverter {
     public static byte[] convertPdfToImage(MultipartFile file) {
         try (PDDocument document = PDDocument.load(file.getInputStream())) {
             PDFRenderer renderer = new PDFRenderer(document);
-            BufferedImage image = renderer.renderImageWithDPI(0, 150);
+            BufferedImage image = renderer.renderImageWithDPI(0, 300);
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             ImageIO.write(image, "png", baos);
             log.info("Converted PDF first page to PNG image ({} bytes)", baos.size());

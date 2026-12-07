@@ -102,6 +102,18 @@ public class FieldExtractionServiceImpl implements FieldExtractionService {
             double confidence = json.has("confidence") ? json.get("confidence").asDouble() : 0.0;
             String status = confidence >= 0.7 ? "EXTRACTED" : "NEEDS_REVIEW";
 
+            if (!extractedFields.isEmpty()) {
+                long nullOrEmptyCount = extractedFields.values().stream()
+                        .filter(v -> v == null || v.isBlank() || "null".equalsIgnoreCase(v))
+                        .count();
+                double nullRatio = (double) nullOrEmptyCount / extractedFields.size();
+                if (nullRatio > 0.4) {
+                    log.warn("High null field ratio ({}/{} = {}%) for template '{}' — marking as NEEDS_REVIEW",
+                            nullOrEmptyCount, extractedFields.size(), Math.round(nullRatio * 100), templateName);
+                    status = "NEEDS_REVIEW";
+                }
+            }
+
             return FieldExtractionResponse.builder()
                     .templateId(templateId)
                     .templateName(templateName)
